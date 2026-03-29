@@ -1,0 +1,95 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Thanh toán - ShopOaBao{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="fw-bold mb-4">Thông tin thanh toán</h3>
+    </div>
+
+    <form method="POST" action="{% url 'orders:checkout' %}" class="row w-100 m-0">
+        {% csrf_token %}
+        
+        <div class="col-lg-7 mb-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light fw-bold">1. Địa chỉ giao hàng</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Họ và tên người nhận</label>
+                        {{ form.full_name }}
+                        <div class="text-danger small">{{ form.full_name.errors }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Số điện thoại</label>
+                        {{ form.phone }}
+                        <div class="text-danger small">{{ form.phone.errors }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Địa chỉ nhận hàng chi tiết</label>
+                        {{ form.shipping_address }}
+                        <div class="text-danger small">{{ form.shipping_address.errors }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Ghi chú cho đơn hàng (Tùy chọn)</label>
+                        {{ form.note }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light fw-bold">2. Phương thức thanh toán</div>
+                <div class="card-body">
+                    {% for radio in form.payment_method %}
+                        <div class="form-check mb-3 p-3 border rounded {% if radio.data.value == 'cod' %}bg-light-blue{% endif %}">
+                            {{ radio.tag }}
+                            <label class="form-check-label ms-2 fw-bold {% if radio.data.value == 'qr' %}text-primary-custom{% endif %}" for="{{ radio.id_for_label }}">
+                                {{ radio.choice_label }}
+                            </label>
+                            {% if radio.data.value == 'cod' %}
+                                <div class="text-muted small ms-2 mt-1">Bạn sẽ thanh toán bằng tiền mặt khi shipper giao hàng tới.</div>
+                            {% else %}
+                                <div class="text-muted small ms-2 mt-1">Mã QR sẽ hiển thị ở trang tiếp theo. Hệ thống tự động xác nhận.</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <div class="text-danger small">{{ form.payment_method.errors }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary-custom text-white fw-bold">Tóm tắt đơn hàng</div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush mb-3">
+                        {% for item in cart.items.all %}
+                            <li class="list-group-item d-flex justify-content-between lh-sm px-0">
+                                <div>
+                                    <h6 class="my-0 text-truncate" style="max-width: 200px;">{{ item.variant.product.name }}</h6>
+                                    <small class="text-muted">{{ item.variant.color }} - {{ item.variant.ram_storage }} (x{{ item.quantity }})</small>
+                                </div>
+                                <span class="text-muted">{{ item.total_price }} đ</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tạm tính</span>
+                        <span class="fw-semibold">{{ cart.total_cart_price }} đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Phí vận chuyển</span>
+                        <span class="text-success">Miễn phí</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-4 border-top pt-3">
+                        <strong class="fs-5">Tổng cộng</strong>
+                        <strong class="fs-4 text-danger">{{ cart.total_cart_price }} đ</strong>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom btn-lg w-100 fw-bold">Tiến hành Đặt hàng</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Danh sách Cửa hàng - ShopOaBao{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-5 bg-light-blue rounded-3 text-center shadow-sm">
+    <div class="container-fluid py-4">
+        <h2 class="fw-bold text-primary-custom"><i class="bi bi-shop me-2"></i>Khám phá Cửa hàng</h2>
+        <p class="text-muted fs-5">Tìm kiếm các gian hàng uy tín và sản phẩm chất lượng nhất trên hệ thống.</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for store in stores %}
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0 store-card transition-hover">
+                    <div class="bg-primary-custom text-white text-center d-flex align-items-center justify-content-center" style="height: 120px; border-radius: 0.375rem 0.375rem 0 0;">
+                        <i class="bi bi-shop-window" style="font-size: 3rem; opacity: 0.8;"></i>
+                    </div>
+                    
+                    <div class="card-body text-center position-relative pt-5">
+                        <div class="position-absolute top-0 start-50 translate-middle bg-white rounded-circle shadow-sm border d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                            <i class="bi bi-person-badge fs-3 text-primary-custom"></i>
+                        </div>
+                        
+                        <h5 class="card-title fw-bold text-dark mb-1">{{ store.name }}</h5>
+                        <p class="text-muted small mb-3">
+                            <i class="bi bi-geo-alt-fill text-danger me-1"></i> 
+                            {{ store.address|default:"Đang cập nhật địa chỉ" }}
+                        </p>
+                        
+                        <div class="d-flex justify-content-center gap-3 mb-3">
+                            <div class="badge bg-light text-dark border p-2">
+                                <i class="bi bi-box-seam text-primary"></i> 
+                                {{ store.products.count }} Sản phẩm
+                            </div>
+                        </div>
+                        
+                        <a href="#" class="btn btn-outline-primary w-100 fw-semibold">Ghé thăm gian hàng</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-shop text-muted mb-3" style="font-size: 4rem;"></i>
+                <h4 class="text-muted">Hệ thống đang cập nhật cửa hàng.</h4>
+                <p class="text-muted">Vui lòng quay lại sau nhé!</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    /* Hiệu ứng hover cho thẻ cửa hàng */
+    .store-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .store-card:hover { transform: translateY(-5px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
+</style>
+{% endblock %}

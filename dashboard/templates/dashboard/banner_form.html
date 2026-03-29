@@ -1,0 +1,68 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white fw-bold py-3">
+                <i class="bi bi-image-fill me-2"></i>Thông tin Banner quảng cáo
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tiêu đề Banner *</label>
+                        {{ form.title }}
+                        <div class="form-text small">Tên gợi nhớ để bạn quản lý (không hiện ra web).</div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Vị trí hiển thị *</label>
+                            {{ form.position }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Hình ảnh Banner *</label>
+                            {{ form.image }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Đường dẫn liên kết (Link)</label>
+                        {{ form.link }}
+                        <div class="form-text small">Khách bấm vào banner sẽ nhảy đến trang này (có thể để trống).</div>
+                    </div>
+
+                    <div class="mb-4 form-check form-switch p-3 bg-light rounded border mx-0">
+                        <div class="ms-4">
+                            {{ form.is_active }}
+                            <label class="form-check-label fw-bold ms-2" for="{{ form.is_active.id_for_label }}">
+                                Kích hoạt Banner ngay (Hiển thị ra trang chủ)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'dashboard:banner_list' %}" class="btn btn-outline-secondary px-4">Hủy bỏ</a>
+                        <button type="submit" class="btn btn-success px-5 fw-bold shadow-sm">
+                            <i class="bi bi-cloud-arrow-up me-2"></i>Lưu Banner
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="alert alert-info mt-4 border-0 shadow-sm">
+            <h6 class="fw-bold"><i class="bi bi-lightbulb me-2"></i>Mẹo nhỏ cho Admin:</h6>
+            <ul class="mb-0 small">
+                <li><strong>Banner Chính (To):</strong> Nên dùng ảnh tỉ lệ 800x320px để trượt đẹp nhất.</li>
+                <li><strong>Banner Nhỏ (Phải):</strong> Nên dùng ảnh tỉ lệ 400x155px để vừa khít khung hình.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

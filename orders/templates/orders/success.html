@@ -1,0 +1,101 @@
+{% extends 'core/base.html' %} {% block title %}Đặt hàng thành công -
+ShopOaBao{% endblock %} {% block content %}
+<div class="row justify-content-center mt-5 mb-5">
+  <div class="col-md-8 text-center">
+    <div class="card shadow border-0 p-5">
+      <div class="mb-4">
+        <i
+          class="bi bi-check-circle-fill text-success"
+          style="font-size: 5rem"
+        ></i>
+      </div>
+      <h2 class="fw-bold text-success mb-3">Cảm ơn bạn đã đặt hàng!</h2>
+      <p class="fs-5">
+        Mã đơn hàng của bạn là:
+        <strong class="text-primary-custom">{{ order.order_code }}</strong>
+      </p>
+
+      <hr class="my-4" />
+
+      {% if order.payment.method == 'qr' %}
+      <div class="bg-light p-4 rounded border">
+        <h4 class="fw-bold mb-3 text-primary-custom">
+          Hướng dẫn thanh toán Chuyển khoản QR
+        </h4>
+        <p class="text-muted mb-4">
+          Vui lòng mở ứng dụng ngân hàng và quét mã QR bên dưới, hoặc chuyển
+          khoản theo thông tin chi tiết.
+        </p>
+
+        <div class="row align-items-center text-start">
+          <div class="col-md-6 text-center border-end">
+            <img
+              src="https://img.vietqr.io/image/970436-0123456789-compact2.png?amount={{ order.total_amount|floatformat:'0' }}&addInfo={{ order.order_code }}&accountName=SHOP OA BAO"
+              alt="Mã QR Thanh Toán"
+              class="img-fluid border rounded shadow-sm"
+              style="max-width: 250px"
+            />
+            <p class="small text-muted mt-2">Quét mã bằng App Ngân Hàng</p>
+          </div>
+          <div class="col-md-6 ps-4">
+            <ul class="list-unstyled lh-lg">
+              <li><strong>Ngân hàng:</strong> Vietcombank</li>
+              <li><strong>Chủ tài khoản:</strong> CTY TNHH SHOP OA BAO</li>
+              <li><strong>Số tài khoản:</strong> 0123456789</li>
+              <li>
+                <strong>Số tiền:</strong>
+                <strong class="text-danger fs-5"
+                  >{{ order.total_amount }} đ</strong
+                >
+              </li>
+              <li>
+                <strong>Nội dung CK:</strong>
+                <strong class="bg-warning px-2 py-1 rounded"
+                  >{{ order.order_code }}</strong
+                >
+              </li>
+            </ul>
+
+            <form
+              method="POST"
+              action="{% url 'payments:confirm_transfer' order.id %}"
+              class="mt-3"
+            >
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="btn btn-primary-custom w-100 fw-bold"
+              >
+                <i class="bi bi-check-circle"></i> Tôi đã chuyển khoản thành
+                công
+              </button>
+            </form>
+            <div class="alert alert-info py-2 small mb-0 mt-3">
+              Đơn hàng của bạn đang ở trạng thái
+              <strong>Chờ xác nhận thanh toán</strong>. Chúng tôi sẽ xử lý ngay
+              khi nhận được tiền.
+            </div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="alert alert-light border p-4">
+        <h5 class="fw-bold">Thông tin thanh toán (COD)</h5>
+        <p class="mb-0">
+          Bạn đã chọn thanh toán khi nhận hàng. Vui lòng chuẩn bị sẵn số tiền
+          <strong class="text-danger">{{ order.total_amount }} đ</strong> để
+          thanh toán cho nhân viên giao hàng.
+        </p>
+      </div>
+      {% endif %}
+
+      <div class="mt-5 d-flex justify-content-center gap-3">
+        <a href="{% url 'products:list' %}" class="btn btn-outline-primary px-4"
+          >Tiếp tục mua sắm</a
+        >
+        <a href="#" class="btn btn-primary-custom px-4">Theo dõi đơn hàng</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

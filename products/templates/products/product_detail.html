@@ -1,0 +1,176 @@
+{% extends 'core/base.html' %}
+{% load humanize %}
+
+{% block title %}{{ product.name }} - ShopOaBao{% endblock %}
+
+{% block content %}
+<div class="row bg-white p-4 shadow-sm rounded mb-5">
+    <div class="col-md-5">
+        {% with main_img=product.images.first %}
+            {% if main_img %}
+                <img src="{{ main_img.image.url }}" class="img-fluid rounded border mb-3 w-100" style="max-height: 400px; object-fit: contain" alt="{{ product.name }}">
+            {% else %}
+                <div class="bg-light border text-muted d-flex align-items-center justify-content-center mb-3 w-100 rounded" style="height: 400px;">
+                    <i class="bi bi-image me-2"></i> Không có hình ảnh
+                </div>
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="col-md-7">
+        <h2 class="fw-bold">{{ product.name }}</h2>
+        <p class="text-muted">Thương hiệu: <span class="text-dark fw-semibold">{{ product.get_brand_display|default:"Đang cập nhật" }}</span></p>
+        <h3 class="text-danger fw-bold mb-4">{{ product.base_price|floatformat:"0"|intcomma }} đ</h3>
+
+        <p class="mb-4 text-secondary" style="white-space: pre-line;">{{ product.description }}</p>
+
+        <form method="POST" action="{% url 'cart:add' %}">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold">Chọn Biến thể (Màu sắc - RAM/ROM):</label>
+                {{ cart_product_form.variant_id }} 
+                
+                <select id="variant_selector" class="form-select border-primary-custom shadow-sm" required onchange="document.getElementById('{{ cart_product_form.variant_id.id_for_label }}').value = this.value;">
+                    <option value="" disabled selected>-- Vui lòng chọn --</option>
+                    {% for variant in variants %}
+                        <option value="{{ variant.id }}">
+                            {{ variant.color }} - {{ variant.ram_storage }} 
+                            {% if variant.price_modifier > 0 %}(+ {{ variant.price_modifier|floatformat:"0"|intcomma }} đ){% endif %}
+                            - Còn: {{ variant.stock }}
+                        </option>
+                    {% empty %}
+                        <option value="" disabled>Sản phẩm tạm thời hết hàng</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-4 d-flex align-items-center gap-3">
+                <label class="fw-bold mb-0">Số lượng:</label>
+                <div style="width: 100px;">
+                    {{ cart_product_form.quantity }}
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary-custom btn-lg px-5 flex-grow-1 fw-bold shadow-sm">
+                    <i class="bi bi-cart-plus-fill me-2"></i>Thêm vào giỏ hàng
+                </button>
+                
+                <a href="{% url 'products:toggle_wishlist' product.id %}" 
+                   class="btn btn-lg border shadow-sm {% if is_in_wishlist %}btn-danger text-white border-danger{% else %}btn-light text-danger border-secondary{% endif %}" 
+                   title="{% if is_in_wishlist %}Bỏ yêu thích{% else %}Thêm vào yêu thích{% endif %}">
+                    <i class="bi {% if is_in_wishlist %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if related_products %}
+<div class="mb-5">
+    <h4 class="fw-bold mb-4 border-bottom pb-2"><i class="bi bi-tags me-2 text-primary"></i>Sản phẩm cùng danh mục</h4>
+    <div class="row row-cols-2 row-cols-md-4 g-4">
+        {% for rel_product in related_products %}
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0 transition-hover">
+                    <div class="p-3 text-center" style="height: 180px; display: flex; align-items: center; justify-content: center;">
+                        {% if rel_product.images.first %}
+                            <img src="{{ rel_product.images.first.image.url }}" class="img-fluid" style="max-height: 100%; object-fit: contain;" alt="{{ rel_product.name }}">
+                        {% else %}
+                            <div class="bg-light text-muted small d-flex align-items-center justify-content-center w-100 h-100 rounded">Không có ảnh</div>
+                        {% endif %}
+                    </div>
+                    <div class="card-body text-center pt-0">
+                        <h6 class="card-title text-truncate" title="{{ rel_product.name }}">{{ rel_product.name }}</h6>
+                        <p class="text-danger fw-bold mb-0">{{ rel_product.base_price|floatformat:"0"|intcomma }} đ</p>
+                    </div>
+                    <div class="card-footer bg-white border-0 pb-3">
+                        <a href="{% url 'products:detail' rel_product.slug %}" class="btn btn-sm btn-outline-primary w-100 fw-bold">Xem chi tiết</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-5">
+    <div class="col-12">
+        <h4 class="fw-bold border-bottom pb-2 mb-4"><i class="bi bi-chat-left-text me-2 text-primary"></i>Đánh giá sản phẩm</h4>
+    </div>
+    
+    <div class="col-md-5 mb-4">
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">Viết nhận xét của bạn</h5>
+                
+                {% if user.is_authenticated %}
+                    {% if has_purchased %}
+                        <form method="POST" action="">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Đánh giá sao:</label>
+                                {{ review_form.rating }}
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Nội dung nhận xét:</label>
+                                {{ review_form.comment }}
+                            </div>
+                            <button type="submit" class="btn btn-primary-custom w-100 fw-bold py-2 shadow-sm">Gửi đánh giá ngay</button>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-warning text-center border-0 shadow-sm p-4">
+                            <i class="bi bi-cart-x text-warning d-block mb-2" style="font-size: 2.5rem;"></i>
+                            <h6 class="fw-bold text-dark mb-1">Bạn chưa mua sản phẩm này!</h6>
+                            <p class="small text-muted mb-0">Chỉ khách hàng đã mua sản phẩm mới có thể đánh giá để đảm bảo tính khách quan.</p>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-secondary text-center border-0 p-4">
+                        <p class="mb-3">Vui lòng đăng nhập để gửi đánh giá.</p>
+                        <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm fw-bold px-4 rounded-pill">Đăng nhập</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        {% for review in reviews %}
+            <div class="d-flex mb-4 border-bottom pb-3">
+                <div class="me-3">
+                    <div class="bg-primary-custom text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 50px; height: 50px;">
+                        {{ review.user.username|make_list|first|upper }}
+                    </div>
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-1">{{ review.user.username }} <i class="bi bi-patch-check-fill text-primary small" title="Đã mua hàng"></i></h6>
+                    <div class="text-warning small mb-2">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= review.rating %}
+                                <i class="bi bi-star-fill"></i>
+                            {% else %}
+                                <i class="bi bi-star text-secondary opacity-25"></i>
+                            {% endif %}
+                        {% endfor %}
+                        <span class="text-muted ms-2 small">{{ review.created_at|date:"d/m/Y" }}</span>
+                    </div>
+                    <p class="mb-0 text-dark">{{ review.comment }}</p>
+                </div>
+            </div>
+        {% empty %}
+            <div class="text-center py-5 bg-white rounded shadow-sm">
+                <i class="bi bi-chat-dots text-muted opacity-25" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-2">Chưa có đánh giá nào. Hãy là người đầu tiên nhận xét!</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .transition-hover { transition: transform 0.2s, box-shadow 0.2s; }
+    .transition-hover:hover { transform: translateY(-5px); box-shadow: 0 .5rem 1.5rem rgba(0,0,0,0.1)!important; }
+    .form-select:focus, .form-control:focus { border-color: var(--primary-blue); box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15); }
+</style>
+{% endblock %}

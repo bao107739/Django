@@ -1,0 +1,119 @@
+{% extends 'dashboard/base_admin.html' %}
+{% load humanize %}
+
+{% block title %}Biến thể: {{ product.name }}{% endblock %}
+{% block page_title %}Quản lý Kho & Biến thể{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'dashboard:product_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Quay lại Danh sách Sản phẩm
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+            <div class="card-header bg-primary-custom text-white fw-bold">
+                <i class="bi bi-plus-circle me-1"></i> Thêm Biến thể mới
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info py-2 small">
+                    Đang thêm cho: <strong>{{ product.name }}</strong>
+                </div>
+                <form method="POST" action="">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-secondary">{{ form.color.label }} *</label>
+                        {{ form.color }}
+                        <div class="text-danger small">{{ form.color.errors }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-secondary">{{ form.ram_storage.label }}</label>
+                        {{ form.ram_storage }}
+                        <div class="text-danger small">{{ form.ram_storage.errors }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-secondary">{{ form.stock.label }} *</label>
+                        {{ form.stock }}
+                        <div class="text-danger small">{{ form.stock.errors }}</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold text-secondary">{{ form.price_modifier.label }}</label>
+                        {{ form.price_modifier }}
+                        <div class="form-text small">Mặc định là 0. Nếu bản này đắt hơn, hãy nhập số tiền cộng thêm (VD: 500000).</div>
+                        <div class="text-danger small">{{ form.price_modifier.errors }}</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 fw-bold">
+                        <i class="bi bi-save me-1"></i> Lưu Biến thể
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold py-3 text-uppercase text-secondary">
+                <i class="bi bi-box2 me-1"></i> Các Biến thể đang có
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Màu sắc</th>
+                                <th>RAM / ROM</th>
+                                <th>Tồn kho</th>
+                                <th>Giá cộng thêm</th>
+                                <th class="text-end pe-3">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for variant in variants %}
+                            <tr>
+                                <td class="ps-3 fw-bold">{{ variant.color }}</td>
+                                <td>{{ variant.ram_storage|default:"-" }}</td>
+                                <td>
+                                    {% if variant.stock > 0 %}
+                                        <span class="badge bg-success rounded-pill px-3">{{ variant.stock }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger rounded-pill px-3">Hết hàng</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-danger fw-semibold">
+                                    {% if variant.price_modifier > 0 %}
+                                        + {{ variant.price_modifier|floatformat:"0"|intcomma }} đ
+                                    {% else %}
+                                        0 đ
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-3">
+                                    <a href="{% url 'dashboard:variant_delete' variant.id %}" 
+                                        class="btn btn-sm btn-outline-danger" 
+                                        title="Xóa"
+                                        onclick="return confirm('Bạn có chắc chắn muốn xóa biến thể này không?');">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    Chưa có biến thể nào. Sản phẩm này đang không thể mua được. <br> Hãy thêm biến thể ở form bên trái!
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

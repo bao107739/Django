@@ -1,0 +1,70 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Đăng ký tài khoản - ShopOaBao{% endblock %}
+
+{% block content %}
+<style>
+    /* Style cho các input do Django tự sinh ra để giống Bootstrap 5 */
+    .django-form input[type="text"], 
+    .django-form input[type="password"], 
+    .django-form input[type="email"] {
+        display: block;
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #212529;
+        background-color: #fff;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+        margin-bottom: 0.5rem;
+    }
+    .django-form input:focus {
+        border-color: #86b7fe;
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    .django-form ul.errorlist {
+        color: #dc3545;
+        padding-left: 0;
+        list-style: none;
+        font-size: 0.875em;
+    }
+</style>
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary-custom text-white text-center py-3">
+                <h4 class="mb-0 fw-bold">Đăng Ký Tài Khoản</h4>
+            </div>
+            <div class="card-body p-4 django-form">
+                <form method="post" action="{% url 'accounts:register' %}">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                                {{ field.label }}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text text-muted">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2 mt-3 fw-bold">Đăng Ký Ngay</button>
+                </form>
+                <div class="text-center mt-4">
+                    <p class="mb-0">Đã có tài khoản? <a href="{% url 'accounts:login' %}" class="text-primary-custom text-decoration-none fw-bold">Đăng nhập</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

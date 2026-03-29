@@ -1,0 +1,54 @@
+{% extends 'dashboard/base_admin.html' %}
+
+{% block title %}Cập nhật Đơn #{{ order.order_code }}{% endblock %}
+{% block page_title %}Chi tiết Đơn hàng: {{ order.order_code }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-light fw-bold">Thông tin Khách hàng & Giao hàng</div>
+            <div class="card-body">
+                <p><strong>Người nhận:</strong> {{ order.full_name }} (SĐT: {{ order.phone }})</p>
+                <p><strong>Địa chỉ:</strong> {{ order.shipping_address }}</p>
+                <p><strong>Ghi chú:</strong> {{ order.note|default:"Không có" }}</p>
+                <p><strong>Hình thức thanh toán:</strong> 
+                    <span class="badge bg-secondary">{{ order.payment.get_method_display }}</span>
+                </p>
+            </div>
+        </div>
+        
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light fw-bold">Sản phẩm đã đặt</div>
+            <ul class="list-group list-group-flush">
+                {% for item in order.items.all %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">{{ item.product_name }}</h6>
+                        <small class="text-muted">Phân loại: {{ item.variant_info }}</small>
+                    </div>
+                    <span>{{ item.quantity }} x <strong class="text-danger">{{ item.price }} đ</strong></span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+            <div class="card-header bg-primary text-white fw-bold">Cập nhật Trạng thái</div>
+            <div class="card-body">
+                <form method="POST" action="">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        {{ form.status.label_tag }}
+                        {{ form.status }}
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 fw-bold">Lưu thay đổi</button>
+                    <a href="{% url 'dashboard:order_list' %}" class="btn btn-outline-secondary w-100 mt-2">Quay lại</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

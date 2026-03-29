@@ -1,0 +1,69 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Đăng nhập - ShopOaBao{% endblock %}
+
+{% block content %}
+<style>
+    /* Style tương tự cho trang Login */
+    .django-form input[type="text"], 
+    .django-form input[type="password"] {
+        display: block;
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #212529;
+        background-color: #fff;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+        margin-bottom: 0.5rem;
+    }
+    .django-form input:focus {
+        border-color: #86b7fe;
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow border-0">
+            <div class="card-header bg-primary-custom text-white text-center py-3">
+                <h4 class="mb-0 fw-bold">Đăng Nhập</h4>
+            </div>
+            <div class="card-body p-4 django-form">
+                <form method="post" action="{% url 'accounts:login' %}">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">Tên đăng nhập</label>
+                        {{ form.username }}
+                        {{ form.username.errors }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">Mật khẩu</label>
+                        {{ form.password }}
+                        {{ form.password.errors }}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label small" for="rememberMe">Nhớ mật khẩu</label>
+                        </div>
+                        <a href="#" class="text-primary-custom small text-decoration-none">Quên mật khẩu?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2 fw-bold">Đăng Nhập</button>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <p class="mb-0">Chưa có tài khoản? <a href="{% url 'accounts:register' %}" class="text-primary-custom text-decoration-none fw-bold">Đăng ký mới</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
